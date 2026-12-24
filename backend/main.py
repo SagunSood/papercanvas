@@ -16,9 +16,9 @@ async def capture(sid: UUID, file: UploadFile = File(...)):
     folder = root / str(sid)
     if not folder.is_dir():
         raise HTTPException(404)
-    ext = {"image/jpeg": ".jpg", "audio/webm": ".webm", "audio/mp4": ".m4a"}.get((file.content_type or "").split(";")[0])
+    ext = {"image/jpeg": ".jpg", "audio/webm": ".webm", "audio/mp4": ".m4a", "audio/ogg": ".ogg", "audio/wav": ".wav"}.get((file.content_type or "").split(";")[0].strip().lower())
     if not ext:
-        raise HTTPException(415)
+        raise HTTPException(415, detail=f"Unsupported media type: {file.content_type}")
     data = await file.read(50 * 1024 * 1024 + 1)
     if len(data) > 50 * 1024 * 1024:
         raise HTTPException(413)
